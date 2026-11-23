@@ -1,4 +1,7 @@
-@extends('layouts.admin.app')
+@extends('layouts.bakery-admin')
+
+@section('title', 'Pengaturan Admin')
+@section('topbar_title', 'Pengaturan Admin')
 
 @section('content')
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center py-4">

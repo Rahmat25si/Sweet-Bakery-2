@@ -221,26 +221,28 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarMenu">
-                <ul class="navbar-nav ms-auto align-items-lg-center me-lg-3">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('beranda') }}">Beranda</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="{{ route('menu') }}">Menu</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('beranda') }}#galeri">Galeri</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('beranda') }}#kontak">Kontak</a>
-                    </li>
-                </ul>
+               <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+    <li>
+        <a class="dropdown-item" href="{{ url('/') }}">Lihat Website</a>
+    </li>
+    <li><hr class="dropdown-divider"></li>
+    <li>
+        <form action="{{ route('logout') }}" method="POST" class="m-0">
+            @csrf
+            <button type="submit" class="dropdown-item text-danger">
+                Keluar
+            </button>
+        </form>
+    </li>
+</ul>
 
                 <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
                     <button type="button" class="btn btn-link text-dark p-1" data-bs-toggle="collapse" data-bs-target="#searchCollapse" title="Cari Menu">
                         <i class="bi bi-search fs-5"></i>
                     </button>
-                    <a href="{{ route('pelanggan.index') }}" class="btn btn-sb">Login</a>
+                  <a href="{{ route('login') }}" class="btn text-white fw-semibold px-4 rounded-3" style="background-color: #D92648;">
+    Login
+</a>
                 </div>
             </div>
         </div>

@@ -24,3 +24,48 @@ Route::prefix('admin')->name('admin.')->group(function () {
 // Halaman CRUD dari Modul
 Route::resource('pelanggan', PelangganController::class);
 Route::resource('user', UserController::class);
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/pesanan', [AdminController::class, 'pesanan'])->name('pesanan');
+
+    // Tambahkan 4 baris rute Manajemen Menu berikut:
+    Route::get('/menu', [AdminController::class, 'menu'])->name('menu');
+    Route::post('/menu', [AdminController::class, 'storeMenu'])->name('menu.store');
+    Route::put('/menu/{id}', [AdminController::class, 'updateMenu'])->name('menu.update');
+    Route::delete('/menu/{id}', [AdminController::class, 'destroyMenu'])->name('menu.destroy');
+});
+
+
+
+use App\Http\Controllers\AuthController;
+
+// Rute Autentikasi Login & Logout
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Proteksi halaman Admin dengan middleware auth
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/menu', [AdminController::class, 'menu'])->name('menu');
+    Route::post('/menu', [AdminController::class, 'storeMenu'])->name('menu.store');
+    Route::put('/menu/{id}', [AdminController::class, 'updateMenu'])->name('menu.update');
+    Route::delete('/menu/{id}', [AdminController::class, 'destroyMenu'])->name('menu.destroy');
+    Route::get('/pesanan', [AdminController::class, 'pesanan'])->name('pesanan');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/menu', [AdminController::class, 'menu'])->name('menu');
+        Route::post('/menu', [AdminController::class, 'storeMenu'])->name('menu.store');
+        Route::put('/menu/{id}', [AdminController::class, 'updateMenu'])->name('menu.update');
+        Route::delete('/menu/{id}', [AdminController::class, 'destroyMenu'])->name('menu.destroy');
+        Route::get('/pesanan', [AdminController::class, 'pesanan'])->name('pesanan');
+    });
+
+    // Pindahkan juga rute pelanggan & user yang sudah ada di routes/web.php ke dalam blok ini:
+    Route::resource('pelanggan', PelangganController::class);
+    Route::resource('user', UserController::class);
+});

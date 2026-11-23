@@ -157,9 +157,10 @@
         </nav>
 
         <div class="mt-auto pt-4">
-            <a href="{{ route('beranda') }}" class="btn btn-outline-light btn-sm w-100 rounded-3">
-                <i class="bi bi-arrow-left me-1"></i> Ke Halaman Web
-            </a>
+       <a href="{{ route('admin.menu') }}" class="nav-link {{ request()->routeIs('admin.menu') ? 'active' : '' }}">
+    <i class="bi bi-grid-fill"></i>
+    <span>Manajemen Menu</span>
+</a>
         </div>
     </aside>
 
@@ -175,11 +176,20 @@
                     <span class="small fw-semibold">Admin</span>
                     <i class="bi bi-chevron-down small"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                    <li><a class="dropdown-item small" href="{{ route('beranda') }}">Lihat Website</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item small text-danger" href="{{ route('beranda') }}">Keluar</a></li>
-                </ul>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+    <li>
+        <a class="dropdown-item" href="{{ url('/') }}">Lihat Website</a>
+    </li>
+    <li><hr class="dropdown-divider"></li>
+    <li>
+        <form action="{{ route('logout') }}" method="POST" class="m-0">
+            @csrf
+            <button type="submit" class="dropdown-item text-danger">
+                Keluar
+            </button>
+        </form>
+    </li>
+</ul>
             </div>
         </header>
 
