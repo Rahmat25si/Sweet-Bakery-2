@@ -34,9 +34,36 @@
             background-color: #B81D3B;
             color: #fff;
         }
+        .role-switcher {
+            background-color: #F1F3F5;
+            padding: 5px;
+            border-radius: 12px;
+            display: flex;
+            gap: 6px;
+        }
+        .role-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6C757D;
+            transition: all 0.2s ease;
+        }
+        .role-btn.active {
+            background-color: #fff;
+            color: #D92648;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
     </style>
 </head>
 <body class="p-3">
+
+@php
+    $selectedRole = old('login_as', 'pelanggan');
+@endphp
 
 <div class="card border-0 shadow-lg login-card">
     <div class="row g-0">
@@ -48,8 +75,10 @@
                     <span class="fw-bold fs-5">Sweet Bakery</span>
                 </div>
                 <h3 class="fw-bold mb-3">Fresh Bread Everyday</h3>
-                <p class="small opacity-75 mb-0">
-                    Masuk ke panel administrator untuk mengelola katalog roti, stok produk, dan pesanan pelanggan Sweet Bakery.
+                <p id="panelDescription" class="small opacity-75 mb-0">
+                    {{ $selectedRole === 'admin'
+                        ? 'Masuk ke panel administrator untuk mengelola katalog roti, stok produk, dan pesanan pelanggan Sweet Bakery.'
+                        : 'Masuk sebagai pelanggan untuk menjelajahi katalog roti segar dan memesan roti favorit Anda di Sweet Bakery.' }}
                 </p>
             </div>
             <div class="small opacity-75 mt-4">
@@ -60,7 +89,21 @@
         <!-- Panel Kanan: Form Email & Password -->
         <div class="col-md-7 bg-white p-4 p-md-5">
             <h4 class="fw-bold text-dark mb-1">Selamat Datang</h4>
-            <p class="text-muted small mb-4">Silakan masukkan email dan password akun Anda.</p>
+            <p id="formSubtitle" class="text-muted small mb-3">
+                {{ $selectedRole === 'admin'
+                    ? 'Silakan masuk menggunakan akun Administrator.'
+                    : 'Silakan masuk menggunakan akun Pelanggan Anda.' }}
+            </p>
+
+            <!-- 2 Opsi Role Login -->
+            <div class="role-switcher mb-4">
+                <button type="button" id="btnPelanggan" class="role-btn {{ $selectedRole === 'pelanggan' ? 'active' : '' }}" onclick="setLoginRole('pelanggan')">
+                    <i class="bi bi-person me-1"></i> Login Pelanggan
+                </button>
+                <button type="button" id="btnAdmin" class="role-btn {{ $selectedRole === 'admin' ? 'active' : '' }}" onclick="setLoginRole('admin')">
+                    <i class="bi bi-shield-lock me-1"></i> Login Admin
+                </button>
+            </div>
 
             @if($errors->any())
                 <div class="alert alert-danger py-2 small rounded-3">
@@ -70,11 +113,13 @@
 
             <form action="{{ route('login.post') }}" method="POST">
                 @csrf
+                <input type="hidden" name="login_as" id="loginAsInput" value="{{ $selectedRole }}">
+
                 <div class="mb-3">
                     <label for="email" class="form-label small fw-semibold">Email</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control border-start-0" placeholder="nama@email.com" required autofocus>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control border-start-0" placeholder="{{ $selectedRole === 'admin' ? 'admin@sweetbakery.com' : 'pelanggan@sweetbakery.com' }}" required autofocus>
                     </div>
                 </div>
 
@@ -96,13 +141,29 @@
                     </a>
                 </div>
 
-                <button type="submit" class="btn btn-crimson w-100 py-2 fw-semibold rounded-3">
-                    Masuk
+                <button type="submit" id="submitBtn" class="btn btn-crimson w-100 py-2 fw-semibold rounded-3">
+                    {{ $selectedRole === 'admin' ? 'Masuk sebagai Admin' : 'Masuk sebagai Pelanggan' }}
                 </button>
             </form>
         </div>
     </div>
 </div>
 
-</body>
-</html>
+<script>
+    function setLoginRole(role) {
+        document.getElementById('loginAsInput').value = role;
+
+        const btnPelanggan = document.getElementById('btnPelanggan');
+        const btnAdmin = document.getElementById('btnAdmin');
+        const panelDescription = document.getElementById('panelDescription');
+        const formSubtitle = document.getElementById('formSubtitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const emailInput = document.getElementById('email');
+
+        if (role === 'admin') {
+            btnAdmin.classList.add('active');
+            btnPelanggan.classList.remove('active');
+            panelDescription.textContent = 'Masuk ke panel administrator untuk mengelola katalog roti, stok produk, dan pesanan pelanggan Sweet Bakery.';
+            formSubtitle.textContent = 'Silakan masuk menggunakan akun Administrator.';
+            submitBtn.textContent = 'Masuk sebagai Admin';
+            emailInput.placeholder = 'admin@sweet

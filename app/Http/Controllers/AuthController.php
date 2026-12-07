@@ -10,7 +10,9 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return Auth::user()->role === 'admin'
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('beranda');
         }
 
         return view('auth.login');
@@ -21,25 +23,40 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email'    => 'required|email',
             'password' => 'required',
+            'login_as' => 'required|in:admin,pelanggan',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']], $request->boolean('remember'))) {
+            // Pastikan role akun sesuai dengan tab opsi yang dipilih
+            if (Auth::user()->role !== $credentials['login_as']) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                $label = $credentials['login_as'] === 'admin' ? 'Admin' : 'Pelanggan';
+                return back()->withErrors([
+                    'email' => "Akun ini tidak terdaftar sebagai {$label}. Silakan pilih opsi login yang sesuai.",
+                ])->onlyInput('email', 'login_as');
+            }
+
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'));
+            return Auth::user()->role === 'admin'
+                ? redirect()->intended(route('admin.dashboard'))
+                : redirect()->route('beranda');
         }
 
         return back()->withErrors([
             'email' => 'Email atau password yang Anda masukkan salah.',
-        ])->onlyInput('email');
+        ])->onlyInput('email', 'login_as');
     }
 
-   public function logout(Request $request)
-{
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-    return redirect()->route('login');
-}
+        return redirect()->route('beranda');
+    }
 }
