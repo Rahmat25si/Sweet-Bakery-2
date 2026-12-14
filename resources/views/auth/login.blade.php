@@ -50,6 +50,7 @@
             font-size: 0.875rem;
             font-weight: 600;
             color: #6C757D;
+            cursor: pointer;
             transition: all 0.2s ease;
         }
         .role-btn.active {
@@ -166,4 +167,16 @@
             panelDescription.textContent = 'Masuk ke panel administrator untuk mengelola katalog roti, stok produk, dan pesanan pelanggan Sweet Bakery.';
             formSubtitle.textContent = 'Silakan masuk menggunakan akun Administrator.';
             submitBtn.textContent = 'Masuk sebagai Admin';
-            emailInput.placeholder = 'admin@sweet
+            emailInput.placeholder = 'admin@sweetbakery.com';
+        } else {
+            btnPelanggan.classList.add('active');
+            btnAdmin.classList.remove('active');
+            panelDescription.textContent = 'Masuk sebagai pelanggan untuk menjelajahi katalog roti segar dan memesan roti favorit Anda di Sweet Bakery.';
+            formSubtitle.textContent = 'Silakan masuk menggunakan akun Pelanggan Anda.';
+            submitBtn.textContent = 'Masuk sebagai Pelanggan';
+            emailInput.placeholder = 'pelanggan@sweetbakery.com';
+        }
+    }
+</script>
+</body>
+</html>

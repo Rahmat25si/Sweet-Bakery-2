@@ -79,6 +79,16 @@
             color: #FFFFFF;
         }
 
+        .user-badge {
+            background-color: #FFF0F3;
+            color: var(--sb-crimson);
+            border: 1px solid #FAD1D8;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.45rem 0.9rem;
+        }
+
         /* Hero Section */
         .hero-box {
             background-color: #FFFFFF;
@@ -232,11 +242,31 @@
                     </li>
                 </ul>
 
-                <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
-                    <button type="button" class="btn btn-link text-dark p-1" data-bs-toggle="collapse" data-bs-target="#searchCollapse" title="Cari Menu">
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    <button type="button" class="btn btn-link text-dark p-1 me-1" data-bs-toggle="collapse" data-bs-target="#searchCollapse" title="Cari Menu">
                         <i class="bi bi-search fs-5"></i>
                     </button>
-                    <a href="{{ route('admin.dashboard') }}" class="btn btn-sb">Login</a>
+
+                    @auth
+                        @if(Auth::user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}" class="user-badge text-decoration-none">
+                                <i class="bi bi-shield-lock-fill me-1"></i> Dashboard Admin
+                            </a>
+                        @else
+                            <span class="user-badge">
+                                <i class="bi bi-person-circle me-1"></i> Pelanggan: {{ Auth::user()->name }}
+                            </span>
+                        @endif
+
+                        <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold px-3 py-2 rounded-3">
+                                Logout
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-sb">Login</a>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -265,144 +295,4 @@
                 <div class="col-lg-6">
                     <div class="hero-banner">
                         <img src="{{ asset('assets/images/banner-bakery.jpg') }}"
-                             onerror="this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80'"
-                             alt="Sweet Bakery Banner">
-                        <div class="hero-banner-caption px-3">
-                            <h4 class="fw-extrabold mb-1" style="letter-spacing: 1px;">SWEET BAKERY</h4>
-                            <p class="small mb-0">Nikmati Kelezatan Roti &amp; Cake Premium JUARA!</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Menu Favorit -->
-        <section id="menu-favorit" class="pb-4">
-            <h2 class="section-heading">Menu Favorit</h2>
-            <div class="row g-4">
-                @foreach ($menuFavorit as $item)
-                <div class="col-md-4 menu-item-col">
-                    <div class="menu-card d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="menu-img-wrap">
-                                <img src="{{ asset($item['gambar']) }}"
-                                     onerror="this.src='{{ $item['fallback'] }}'"
-                                     alt="{{ $item['nama'] }}">
-                            </div>
-                            <h3 class="menu-title">{{ $item['nama'] }}</h3>
-                        </div>
-                        <div class="d-flex align-items-center justify-content-between mt-2">
-                            <span class="menu-price">{{ $item['harga'] }}</span>
-                            <button type="button"
-                                    class="btn btn-pesan"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalPesan"
-                                    data-nama="{{ $item['nama'] }}"
-                                    data-harga="{{ $item['harga'] }}">
-                                Pesan
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-        </section>
-    </main>
-
-    <!-- Modal Pemesanan (Terhubung ke QuestionController modul) -->
-    <div class="modal fade" id="modalPesan" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 rounded-4">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold">Pesan Menu Sweet Bakery</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <form action="{{ route('question.store') }}" method="POST">
-                    @csrf
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Nama Lengkap</label>
-                            <input type="text" name="nama" class="form-control" placeholder="Masukkan nama Anda" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Email</label>
-                            <input type="email" name="email" class="form-control" placeholder="nama@email.com" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Detail Pesanan</label>
-                            <textarea name="pertanyaan" id="inputDetailPesanan" rows="3" class="form-control" required></textarea>
-                        </div>
-                    </div>
-                    <div class="modal-footer border-0 pt-0">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-sb">Kirim Pesanan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Galeri -->
-    <div class="modal fade" id="modalGaleri" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content border-0 rounded-4">
-                <div class="modal-header border-0">
-                    <h5 class="modal-title fw-bold">Galeri Produk Sweet Bakery</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body pt-0">
-                    <div class="row g-3">
-                        @foreach ($menuFavorit as $foto)
-                        <div class="col-md-4">
-                            <img src="{{ asset($foto['gambar']) }}"
-                                 onerror="this.src='{{ $foto['fallback'] }}'"
-                                 class="w-100 rounded-3" style="height: 170px; object-fit: cover;" alt="{{ $foto['nama'] }}">
-                            <p class="small fw-semibold text-center mt-2 mb-0">{{ $foto['nama'] }}</p>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Kontak -->
-    <div class="modal fade" id="modalKontak" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 rounded-4">
-                <div class="modal-header border-0">
-                    <h5 class="modal-title fw-bold">Kontak Sweet Bakery</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body pt-0">
-                    <p class="text-muted small mb-3">Hubungi kami untuk pemesanan hampers, catering acara, atau pesanan harian:</p>
-                    <ul class="list-unstyled small mb-0">
-                        <li class="mb-2"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Pekanbaru, Riau</li>
-                        <li class="mb-2"><i class="bi bi-telephone-fill text-danger me-2"></i>0812-3456-7890</li>
-                        <li><i class="bi bi-envelope-fill text-danger me-2"></i>sweetbakery@email.com</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Otomatis mengisi detail pesanan saat tombol Pesan diklik
-        document.getElementById('modalPesan').addEventListener('show.bs.modal', function (event) {
-            const btn = event.relatedTarget;
-            const nama = btn.getAttribute('data-nama');
-            const harga = btn.getAttribute('data-harga');
-            document.getElementById('inputDetailPesanan').value = 'Pesanan: ' + nama + ' (' + harga + ')\nJumlah: 1';
-        });
-
-        // Filter pencarian menu
-        document.getElementById('searchMenuInput').addEventListener('keyup', function () {
-            const keyword = this.value.toLowerCase();
-            document.querySelectorAll('.menu-item-col').forEach(function (col) {
-                col.style.display = col.innerText.toLowerCase().includes(keyword) ? '' : 'none';
-            });
-        });
-    </script>
-</body>
-</html>
+                             onerror="this.src='
